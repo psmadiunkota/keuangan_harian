@@ -104,23 +104,26 @@
                 
                 <!-- Quick Action Toolbar -->
                 <div class="flex flex-wrap items-center gap-2">
-                    <!-- Indikator Status Sinkronisasi Cloud -->
-                    <div id="syncStatusBadge" class="inline-flex items-center gap-1.5 bg-slate-800/90 text-emerald-400 text-xs font-medium px-3 py-1.5 rounded-full border border-slate-700/80 transition">
-                        <i id="syncStatusIcon" data-lucide="cloud" class="w-3.5 h-3.5"></i>
-                        <span id="syncStatusText">Menghubungkan Cloud...</span>
-                    </div>
-                    <div class="h-6 w-px bg-slate-700 hidden sm:block mx-0.5"></div>
                     <button onclick="openModal()" class="inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition shadow-sm cursor-pointer">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
                         <span>Tambah Transaksi</span>
                     </button>
+                    <button onclick="backupJSON()" title="Unduh Backup Data JSON" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-slate-700 transition cursor-pointer">
+                        <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+                        <span class="hidden md:inline">Backup JSON</span>
+                    </button>
+                    <button onclick="triggerRestoreJSON()" title="Upload / Restore Data JSON" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-slate-700 transition cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4 text-amber-400"></i>
+                        <span class="hidden md:inline">Restore JSON</span>
+                    </button>
+                    <input type="file" id="restoreJsonInput" accept=".json,application/json" class="hidden" onchange="handleRestoreFileSelect(event)">
                     <button onclick="window.print()" title="Cetak Laporan / Simpan PDF" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-slate-700 transition cursor-pointer">
                         <i data-lucide="printer" class="w-4 h-4 text-sky-400"></i>
                         <span class="hidden md:inline">Cetak PDF</span>
                     </button>
-                    <button onclick="openAccountModal()" title="Info Akun & Sinkronisasi" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-slate-700 transition cursor-pointer">
-                        <i data-lucide="user-check" class="w-4 h-4 text-indigo-400"></i>
-                        <span class="hidden md:inline">Akun</span>
+                    <button onclick="resetAllData()" title="Kosongkan Semua Data" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-rose-900/60 text-slate-200 hover:text-rose-200 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-slate-700 transition cursor-pointer">
+                        <i data-lucide="trash-2" class="w-4 h-4 text-rose-400"></i>
+                        <span class="hidden md:inline">Reset</span>
                     </button>
                 </div>
             </div>
@@ -221,47 +224,6 @@
             </div>
         </section>
 
-        <!-- Summary Cards -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 print-break-inside-avoid">
-            <!-- Total Pemasukan -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 print-shadow-none flex items-start justify-between">
-                <div>
-                    <p class="text-xs sm:text-sm font-medium text-slate-500 mb-1">Total Pemasukan</p>
-                    <h2 id="summaryIncome" class="text-2xl sm:text-3xl font-bold text-emerald-600 tracking-tight">Rp 0</h2>
-                    <p id="countIncome" class="text-xs text-slate-400 mt-1.5">0 transaksi masuk</p>
-                </div>
-                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                    <i data-lucide="trending-up" class="w-6 h-6"></i>
-                </div>
-            </div>
-
-            <!-- Total Pengeluaran -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 print-shadow-none flex items-start justify-between">
-                <div>
-                    <p class="text-xs sm:text-sm font-medium text-slate-500 mb-1">Total Pengeluaran</p>
-                    <h2 id="summaryExpense" class="text-2xl sm:text-3xl font-bold text-rose-600 tracking-tight">Rp 0</h2>
-                    <p id="countExpense" class="text-xs text-slate-400 mt-1.5">0 transaksi keluar</p>
-                </div>
-                <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                    <i data-lucide="trending-down" class="w-6 h-6"></i>
-                </div>
-            </div>
-
-            <!-- Saldo Akhir -->
-            <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl shadow-md p-5 print-shadow-none text-white flex items-start justify-between">
-                <div>
-                    <p class="text-xs sm:text-sm font-medium text-slate-300 mb-1">Saldo Akhir (Selisih)</p>
-                    <h2 id="summaryBalance" class="text-2xl sm:text-3xl font-bold tracking-tight">Rp 0</h2>
-                    <p id="balanceStatus" class="text-xs text-emerald-400 mt-1.5 flex items-center gap-1">
-                        <span>Kondisi keuangan sehat</span>
-                    </p>
-                </div>
-                <div class="w-12 h-12 rounded-xl bg-white/10 text-emerald-400 flex items-center justify-center shrink-0">
-                    <i data-lucide="wallet-cards" class="w-6 h-6"></i>
-                </div>
-            </div>
-        </section>
-
         <!-- Charts Section -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-break-inside-avoid">
             <!-- Bar/Line Chart: Trend Pemasukan vs Pengeluaran -->
@@ -355,8 +317,8 @@
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>&copy; 2026 BukuKas Harian. Tersinkronisasi otomatis ke Cloud Database secara real-time.</p>
-            <p class="flex items-center gap-1"><i data-lucide="cloud-check" class="w-3.5 h-3.5 text-emerald-500"></i> Penyimpanan Cloud Permanen (Auto-Save)</p>
+            <p>&copy; 2026 BukuKas Harian. Data tersimpan otomatis di browser Anda (localStorage).</p>
+            <p class="flex items-center gap-1"><i data-lucide="hard-drive" class="w-3.5 h-3.5 text-emerald-500"></i> Penyimpanan Lokal Browser</p>
         </div>
     </footer>
 
@@ -475,6 +437,15 @@
                     <p class="text-xs text-slate-400 pt-1">Data Anda disimpan secara privat di bawah ID pengguna ini secara otomatis.</p>
                 </div>
 
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="backupJSON()" class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 text-emerald-700 hover:bg-emerald-100 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                        <i data-lucide="download" class="w-4 h-4"></i> Backup JSON
+                    </button>
+                    <button onclick="triggerRestoreJSON()" class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-amber-200 bg-amber-50/50 text-amber-700 hover:bg-amber-100 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4"></i> Restore JSON
+                    </button>
+                </div>
+
                 <button onclick="resetAllData()" class="w-full flex items-center justify-center gap-2 p-3 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-sm font-semibold transition cursor-pointer">
                     <i data-lucide="trash-2" class="w-4 h-4"></i> Kosongkan Semua Riwayat di Cloud
                 </button>
@@ -482,41 +453,82 @@
         </div>
     </div>
 
-    <!-- Modal Konfirmasi Custom (Pengganti confirm()) -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
-            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
-                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+    <!-- Modal Konfirmasi / Pratinjau Restore JSON -->
+    <div id="restoreModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="file-json" class="w-5 h-5 text-amber-500"></i> Restore Data JSON
+                </h3>
+                <button onclick="closeRestoreModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200/60 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
             </div>
-            <h4 id="confirmTitle" class="text-base font-bold text-slate-800 mb-1">Konfirmasi</h4>
-            <p id="confirmMessage" class="text-sm text-slate-500 mb-5">Apakah Anda yakin?</p>
-            <div class="flex items-center justify-center gap-3">
-                <button onclick="closeConfirmModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">Batal</button>
-                <button id="confirmActionBtn" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer">Ya, Lanjutkan</button>
+            <div class="p-6 space-y-4">
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+                    <p class="text-xs font-semibold text-amber-800 uppercase tracking-wide">Pratinjau File Backup</p>
+                    <p class="text-sm text-slate-700">Ditemukan <strong id="restoreCountLabel" class="text-slate-900">0</strong> transaksi valid di dalam file JSON:</p>
+                    <p id="restoreFileName" class="text-xs text-slate-500 truncate font-mono pt-0.5">-</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2">Pilih Metode Impor</label>
+                    <div class="space-y-2">
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer transition">
+                            <input type="radio" name="restoreMode" value="merge" checked class="mt-0.5 text-emerald-600 focus:ring-emerald-500">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">Gabungkan dengan data saat ini</p>
+                                <p class="text-xs text-slate-500">Transaksi baru ditambahkan/diperbarui tanpa menghapus data lain yang sudah tersimpan di browser.</p>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:border-rose-500 cursor-pointer transition">
+                            <input type="radio" name="restoreMode" value="overwrite" class="mt-0.5 text-rose-600 focus:ring-rose-500">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">Timpa semua data lama</p>
+                                <p class="text-xs text-slate-500">Menghapus seluruh transaksi saat ini di browser, lalu menggantinya dengan isi file JSON ini.</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeRestoreModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">Batal</button>
+                    <button type="button" onclick="executeRestoreJSON()" class="px-5 py-2.5 text-sm font-semibold text-white bg-emerald-500 hover:bg-emerald-600 rounded-xl shadow-sm transition cursor-pointer inline-flex items-center gap-1.5">
+                        <i data-lucide="upload" class="w-4 h-4"></i> Impor Data
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Toast Container -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print pointer-events-none"></div>
+    <!-- Modal Konfirmasi Hapus / Reset -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden p-6 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="confirmTitle" class="text-base font-bold text-slate-800">Konfirmasi</h3>
+                    <p id="confirmMessage" class="text-xs text-slate-500 mt-1">Apakah Anda yakin?</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">Batal</button>
+                <button type="button" id="confirmActionBtn" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition cursor-pointer">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
 
-    <!-- Application Script (Firebase Module) -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none no-print"></div>
 
+    <!-- Application Script (LocalStorage) -->
+    <script>
         // ==========================================
-        // KONFIGURASI FIREBASE & STATE
+        // KONFIGURASI & STATE (LOCALSTORAGE)
         // ==========================================
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-
-        let app = null;
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let unsubscribeSnapshot = null;
+        const STORAGE_KEY = 'bukukas_harian_transactions_v1';
 
         const CATEGORIES = {
             income: ['Gaji', 'Usaha', 'Bonus', 'Investasi', 'Hadiah', 'Lainnya'],
@@ -542,107 +554,35 @@
         let trendChartInstance = null;
         let categoryChartInstance = null;
         let pendingConfirmAction = null;
+        let pendingRestoreData = [];
 
         // ==========================================
-        // INDIKATOR STATUS SINKRONISASI
+        // PENYIMPANAN LOKAL (LOCALSTORAGE)
         // ==========================================
-        function setSyncStatus(status, text) {
-            const badge = document.getElementById('syncStatusBadge');
-            const icon = document.getElementById('syncStatusIcon');
-            const label = document.getElementById('syncStatusText');
-            const detail = document.getElementById('accountSyncDetail');
-
-            if (!badge || !label) return;
-            label.textContent = text;
-
-            if (status === 'saving') {
-                badge.className = 'inline-flex items-center gap-1.5 bg-slate-800/90 text-amber-400 text-xs font-medium px-3 py-1.5 rounded-full border border-amber-500/40 transition';
-                icon.setAttribute('data-lucide', 'refresh-cw');
-                icon.classList.add('animate-spin');
-            } else if (status === 'synced') {
-                badge.className = 'inline-flex items-center gap-1.5 bg-slate-800/90 text-emerald-400 text-xs font-medium px-3 py-1.5 rounded-full border border-emerald-500/40 transition';
-                icon.setAttribute('data-lucide', 'cloud-check');
-                icon.classList.remove('animate-spin');
-                if (detail) {
-                    detail.className = 'text-sm font-medium text-emerald-600 flex items-center gap-1.5';
-                    detail.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i> Tersimpan otomatis di Cloud';
-                }
-            } else if (status === 'error') {
-                badge.className = 'inline-flex items-center gap-1.5 bg-slate-800/90 text-rose-400 text-xs font-medium px-3 py-1.5 rounded-full border border-rose-500/40 transition';
-                icon.setAttribute('data-lucide', 'cloud-off');
-                icon.classList.remove('animate-spin');
-                if (detail) {
-                    detail.className = 'text-sm font-medium text-rose-600 flex items-center gap-1.5';
-                    detail.innerHTML = '<i data-lucide="alert-circle" class="w-4 h-4"></i> Koneksi Cloud terputus';
-                }
-            }
-            lucide.createIcons();
-        }
-
-        // ==========================================
-        // INISIALISASI FIREBASE & AUTH
-        // ==========================================
-        async function initFirebase() {
-            if (!firebaseConfig) {
-                setSyncStatus('error', 'Konfigurasi Cloud tidak tersedia');
-                showToast('Konfigurasi database cloud tidak ditemukan.', 'error');
-                return;
-            }
-
+        function loadTransactions() {
             try {
-                app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                auth = getAuth(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                currentUser = auth.currentUser;
-                if (currentUser) {
-                    document.getElementById('displayUserId').textContent = currentUser.uid;
-                    subscribeTransactions();
-                }
-
-                onAuthStateChanged(auth, (user) => {
-                    if (user && (!currentUser || currentUser.uid !== user.uid)) {
-                        currentUser = user;
-                        document.getElementById('displayUserId').textContent = user.uid;
-                        subscribeTransactions();
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        transactions = parsed;
+                        return;
                     }
-                });
+                }
+                transactions = [];
             } catch (err) {
-                console.error('Firebase init error:', err);
-                setSyncStatus('error', 'Gagal terhubung ke Cloud');
-                showToast('Gagal menghubungkan ke Cloud Database.', 'error');
+                console.error('Gagal membaca localStorage:', err);
+                transactions = [];
             }
         }
 
-        function getUserTransactionsCol() {
-            return collection(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions');
-        }
-
-        function subscribeTransactions() {
-            if (!currentUser || !db) return;
-            if (unsubscribeSnapshot) unsubscribeSnapshot();
-
-            setSyncStatus('saving', 'Menyinkronkan...');
-            const colRef = getUserTransactionsCol();
-
-            unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
-                transactions = [];
-                snapshot.forEach((d) => {
-                    transactions.push({ id: d.id, ...d.data() });
-                });
-                setSyncStatus('synced', 'Tersimpan otomatis di Cloud');
-                renderApp();
-            }, (error) => {
-                console.error('Firestore snapshot error:', error);
-                setSyncStatus('error', 'Gagal sinkronisasi');
-                showToast('Gagal memuat data dari Cloud.', 'error');
-            });
+        function saveTransactions() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+            } catch (err) {
+                console.error('Gagal menyimpan ke localStorage:', err);
+                showToast('Gagal menyimpan data ke penyimpanan browser.', 'error');
+            }
         }
 
         // ==========================================
@@ -650,9 +590,9 @@
         // ==========================================
         window.onload = function() {
             lucide.createIcons();
+            loadTransactions();
             setPeriodFilter('month');
             updatePrintDate();
-            initFirebase();
         };
 
         function updatePrintDate() {
@@ -1131,7 +1071,7 @@
             document.querySelector(`input[name="txType"][value="${tx.type}"]`).checked = true;
             document.getElementById('txDate').value = tx.date;
             document.getElementById('txAmount').value = tx.amount;
-            document.getElementById('txNote').value = tx.note;
+            document.getElementById('txNote').value = tx.note || '';
             updateCategoryOptions(tx.category);
 
             const modal = document.getElementById('transactionModal');
@@ -1139,12 +1079,8 @@
             modal.classList.add('flex');
         }
 
-        async function handleFormSubmit(e) {
+        function handleFormSubmit(e) {
             e.preventDefault();
-            if (!currentUser || !db) {
-                showToast('Belum terhubung ke Cloud Database', 'error');
-                return;
-            }
 
             const editId = document.getElementById('editId').value;
             const type = document.querySelector('input[name="txType"]:checked').value;
@@ -1158,14 +1094,22 @@
                 return;
             }
 
-            const docId = editId || generateId();
-            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions', docId);
-
-            setSyncStatus('saving', 'Menyimpan...');
-            closeModal();
-
-            try {
-                await setDoc(docRef, {
+            if (editId) {
+                const idx = transactions.findIndex(t => t.id === editId);
+                if (idx !== -1) {
+                    transactions[idx] = {
+                        ...transactions[idx],
+                        type,
+                        date,
+                        amount,
+                        category,
+                        note,
+                        updatedAt: Date.now()
+                    };
+                }
+            } else {
+                transactions.push({
+                    id: generateId(),
                     type,
                     date,
                     amount,
@@ -1173,17 +1117,16 @@
                     note,
                     updatedAt: Date.now()
                 });
-                setSyncStatus('synced', 'Tersimpan otomatis di Cloud');
-                showToast(editId ? 'Transaksi diperbarui di Cloud!' : 'Transaksi tersimpan otomatis di Cloud!', 'success');
-            } catch (err) {
-                console.error('Save error:', err);
-                setSyncStatus('error', 'Gagal menyimpan');
-                showToast('Gagal menyimpan transaksi ke Cloud.', 'error');
             }
+
+            saveTransactions();
+            closeModal();
+            renderApp();
+            showToast(editId ? 'Transaksi berhasil diperbarui!' : 'Transaksi berhasil disimpan!', 'success');
         }
 
         // ==========================================
-        // HAPUS & KONFIRMASI (FIRESTORE)
+        // HAPUS & KONFIRMASI
         // ==========================================
         function openConfirmModal(title, message, onConfirm) {
             document.getElementById('confirmTitle').textContent = title;
@@ -1211,72 +1154,169 @@
         function confirmDeleteTransaction(id) {
             openConfirmModal(
                 'Hapus Transaksi',
-                'Transaksi ini akan dihapus permanen dari Cloud Database. Lanjutkan?',
-                async () => {
-                    if (!currentUser || !db) return;
-                    setSyncStatus('saving', 'Menghapus...');
-                    try {
-                        await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions', id));
-                        setSyncStatus('synced', 'Tersimpan otomatis di Cloud');
-                        showToast('Transaksi dihapus dari Cloud', 'info');
-                    } catch (err) {
-                        console.error('Delete error:', err);
-                        setSyncStatus('error', 'Gagal menghapus');
-                        showToast('Gagal menghapus transaksi', 'error');
-                    }
+                'Transaksi ini akan dihapus permanen dari penyimpanan browser. Lanjutkan?',
+                () => {
+                    transactions = transactions.filter(t => t.id !== id);
+                    saveTransactions();
+                    renderApp();
+                    showToast('Transaksi berhasil dihapus', 'info');
                 }
             );
         }
 
         function resetAllData() {
-            closeAccountModal();
             openConfirmModal(
                 'Kosongkan Semua Riwayat',
-                'Seluruh transaksi Anda di Cloud Database akan dihapus permanen. Lanjutkan?',
-                async () => {
-                    if (!currentUser || !db) return;
-                    setSyncStatus('saving', 'Menghapus semua data...');
-                    try {
-                        const promises = transactions.map(tx =>
-                            deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions', tx.id))
-                        );
-                        await Promise.all(promises);
-                        setSyncStatus('synced', 'Tersimpan otomatis di Cloud');
-                        showToast('Semua data berhasil dikosongkan', 'info');
-                    } catch (err) {
-                        console.error('Reset error:', err);
-                        setSyncStatus('error', 'Gagal mengosongkan data');
-                        showToast('Gagal menghapus semua data', 'error');
-                    }
+                'Seluruh transaksi yang tersimpan di browser ini akan dihapus permanen. Lanjutkan?',
+                () => {
+                    transactions = [];
+                    saveTransactions();
+                    renderApp();
+                    showToast('Semua data berhasil dikosongkan', 'info');
                 }
             );
         }
 
         // ==========================================
-        // MODAL AKUN & UTILITAS
+        // BACKUP & RESTORE DATA JSON
         // ==========================================
-        function openAccountModal() {
-            const modal = document.getElementById('accountModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+        function backupJSON() {
+            if (!transactions || transactions.length === 0) {
+                showToast('Belum ada data transaksi untuk dibackup.', 'info');
+                return;
+            }
+
+            try {
+                const todayStr = getTodayString();
+                const exportData = transactions.map(tx => ({
+                    id: tx.id,
+                    type: tx.type,
+                    date: tx.date,
+                    amount: Number(tx.amount),
+                    category: tx.category,
+                    note: tx.note || '',
+                    updatedAt: tx.updatedAt || Date.now()
+                }));
+
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `bukukas-backup-${todayStr}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showToast(`Backup berhasil! ${exportData.length} transaksi diunduh.`, 'success');
+            } catch (err) {
+                console.error('Backup JSON error:', err);
+                showToast('Gagal membuat file backup JSON.', 'error');
+            }
         }
 
-        function closeAccountModal() {
-            const modal = document.getElementById('accountModal');
+        function triggerRestoreJSON() {
+            const input = document.getElementById('restoreJsonInput');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function handleRestoreFileSelect(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            if (!file.name.toLowerCase().endsWith('.json') && file.type !== 'application/json') {
+                showToast('Format file tidak valid. Harap pilih file .json.', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const rawList = Array.isArray(parsed)
+                        ? parsed
+                        : (parsed && Array.isArray(parsed.transactions) ? parsed.transactions : null);
+
+                    if (!rawList) {
+                        showToast('Struktur JSON tidak valid. Pastikan berupa daftar transaksi.', 'error');
+                        return;
+                    }
+
+                    const validItems = rawList.filter(item => {
+                        if (!item || typeof item !== 'object') return false;
+                        const validType = item.type === 'income' || item.type === 'expense';
+                        const validDate = typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date);
+                        const amountNum = Number(item.amount);
+                        const validAmount = !isNaN(amountNum) && amountNum > 0;
+                        const validCat = typeof item.category === 'string' && item.category.trim().length > 0;
+                        return validType && validDate && validAmount && validCat;
+                    }).map(item => ({
+                        id: (typeof item.id === 'string' && item.id.trim()) ? item.id.trim() : generateId(),
+                        type: item.type,
+                        date: item.date,
+                        amount: Number(item.amount),
+                        category: item.category.trim(),
+                        note: typeof item.note === 'string' ? item.note.trim() : '',
+                        updatedAt: Date.now()
+                    }));
+
+                    if (validItems.length === 0) {
+                        showToast('Tidak ditemukan transaksi valid di dalam file JSON.', 'error');
+                        return;
+                    }
+
+                    pendingRestoreData = validItems;
+                    document.getElementById('restoreCountLabel').textContent = validItems.length;
+                    document.getElementById('restoreFileName').textContent = file.name;
+                    document.querySelector('input[name="restoreMode"][value="merge"]').checked = true;
+
+                    const modal = document.getElementById('restoreModal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    lucide.createIcons();
+                } catch (err) {
+                    console.error('Parse JSON error:', err);
+                    showToast('File JSON rusak atau format tidak valid.', 'error');
+                }
+            };
+            reader.onerror = function() {
+                showToast('Gagal membaca file JSON.', 'error');
+            };
+            reader.readAsText(file);
+        }
+
+        function closeRestoreModal() {
+            const modal = document.getElementById('restoreModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            pendingRestoreData = [];
         }
 
-        function copyUserId() {
-            const uid = currentUser?.uid;
-            if (!uid) return;
-            const textarea = document.createElement('textarea');
-            textarea.value = uid;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-            showToast('ID Pengguna berhasil disalin!', 'success');
+        function executeRestoreJSON() {
+            if (!pendingRestoreData || pendingRestoreData.length === 0) {
+                closeRestoreModal();
+                return;
+            }
+
+            const mode = document.querySelector('input[name="restoreMode"]:checked')?.value || 'merge';
+            const dataToImport = [...pendingRestoreData];
+            closeRestoreModal();
+
+            if (mode === 'overwrite') {
+                transactions = dataToImport;
+            } else {
+                const map = new Map();
+                transactions.forEach(tx => map.set(tx.id, tx));
+                dataToImport.forEach(tx => map.set(tx.id, tx));
+                transactions = Array.from(map.values());
+            }
+
+            saveTransactions();
+            renderApp();
+            showToast(`Restore berhasil! ${dataToImport.length} transaksi berhasil diimpor.`, 'success');
         }
 
         // ==========================================
@@ -1284,6 +1324,7 @@
         // ==========================================
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
+            if (!container) return;
             const toast = document.createElement('div');
 
             const colors = {
@@ -1317,9 +1358,11 @@
         window.confirmDeleteTransaction = confirmDeleteTransaction;
         window.closeConfirmModal = closeConfirmModal;
         window.resetAllData = resetAllData;
-        window.openAccountModal = openAccountModal;
-        window.closeAccountModal = closeAccountModal;
-        window.copyUserId = copyUserId;
+        window.backupJSON = backupJSON;
+        window.triggerRestoreJSON = triggerRestoreJSON;
+        window.handleRestoreFileSelect = handleRestoreFileSelect;
+        window.closeRestoreModal = closeRestoreModal;
+        window.executeRestoreJSON = executeRestoreJSON;
     </script>
 </body>
 </html>
